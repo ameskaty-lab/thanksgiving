@@ -2,8 +2,6 @@
 // "Get Strong Challenge 2027 Log". Paste this into Extensions > Apps Script
 // from inside that sheet, then deploy it as a web app.
 
-const WORKOUTS = ["Upper body", "Lower body", "Core", "Other"];
-
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   return ss.getSheetByName("Sheet1") || ss.getSheets()[0];
@@ -28,7 +26,8 @@ function rows_() {
     date: dateText_(r[2]),
     name: String(r[3] || "").replace(/^'/, ""),
     workout: String(r[4] || ""),
-    note: String(r[5] || "").replace(/^'/, "")
+    note: String(r[5] || "").replace(/^'/, ""),
+    exercises: String(r[6] || "").replace(/^'/, "")
   }));
 }
 
@@ -55,12 +54,13 @@ function doPost(e) {
       return out_({ ok: true, rows: rows_() });
     }
     const name = clean_(body.name, 40);
-    const workout = WORKOUTS.indexOf(body.workout) >= 0 ? body.workout : "";
+    const workout = clean_(body.workout, 80);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || "")) ? String(body.date) : "";
     if (!name || !workout || !date) return out_({ ok: false, error: "missing name, workout or date" });
     const id = clean_(body.id, 40) || Utilities.getUuid();
-    sh.getRange(sh.getLastRow() + 1, 1, 1, 6).setNumberFormats([["@", "@", "@", "@", "@", "@"]])
-      .setValues([[id, new Date().toISOString(), date, name, workout, clean_(body.note, 200)]]);
+    if (sh.getRange(1, 7).getValue() === "") sh.getRange(1, 7).setValue("exercises");
+    sh.getRange(sh.getLastRow() + 1, 1, 1, 7).setNumberFormats([["@", "@", "@", "@", "@", "@", "@"]])
+      .setValues([[id, new Date().toISOString(), date, name, workout, clean_(body.note, 200), clean_(body.exercises, 400)]]);
     return out_({ ok: true, rows: rows_() });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
