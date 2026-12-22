@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c4a">
+<title>Get Strong Challenge · Family Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --bg: #eef3f0; --surface: #ffffff; --ink: #1d2622; --muted: #5d6a64; --line: #d4ddd8;
+  --accent: #1f5c4a; --accent-soft: #dcebe5;
+  --up: #b4532a; --up-soft: #f7e3d9; --low: #2d5fa0; --low-soft: #dde7f5;
+  --core: #7a4b9c; --core-soft: #ece1f4; --other: #6a6a5a; --other-soft: #ebebe3;
+  --warn: #8a6112; --warn-soft: #f5ecd7;
+  --display: "Young Serif", Georgia, serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #131917; --surface: #1d2522; --ink: #e8eeea; --muted: #9eaba5; --line: #33403b;
+  --accent: #7fcfb2; --accent-soft: #1f3a31;
+  --up: #f0a07a; --up-soft: #3d261b; --low: #8db4ec; --low-soft: #1d2a3d;
+  --core: #c9a3e6; --core-soft: #2f2339; --other: #c2c2b0; --other-soft: #2b2b25;
+  --warn: #dcb05a; --warn-soft: #352d1c; color-scheme: dark } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+.wrap { max-width: 560px; margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(64px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 22px; }
+h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.9rem; line-height: 1.12; }
+h2 { font-size: 1.25rem; }
+.eyebrow { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 800; margin: 0 0 4px; }
+.lede { margin: 6px 0 0; color: var(--muted); }
+.lede a { color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.me { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.me b { font-size: 1.15rem; }
+.link { background: none; border: 0; padding: 4px 0; font: inherit; font-size: .9rem; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.seg { display: flex; gap: 6px; background: var(--bg); border-radius: 10px; padding: 4px; }
+.seg button { flex: 1; padding: 9px 6px; border-radius: 7px; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big { min-height: 84px; border-radius: 12px; border: 2px solid transparent; font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+.big:active { transform: scale(.97); }
+.big small { font-size: .72rem; font-weight: 600; opacity: .8; }
+.big:disabled { opacity: .5; }
+.w-up { background: var(--up-soft); color: var(--up); }
+.w-low { background: var(--low-soft); color: var(--low); }
+.w-core { background: var(--core-soft); color: var(--core); }
+.w-other { background: var(--other-soft); color: var(--other); }
+label { font-size: .85rem; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+input { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); width: 100%; }
+.btn { font: inherit; font-weight: 800; padding: 12px 18px; border-radius: 10px; border: 0; background: var(--accent); color: var(--surface); cursor: pointer; }
+.names { display: flex; flex-wrap: wrap; gap: 8px; }
+.names button { font: inherit; font-weight: 700; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; }
+.hint { margin: 0; color: var(--muted); font-size: .85rem; }
+.banner { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--ink); font-size: .9rem; }
+.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.board li { display: flex; align-items: center; gap: 10px; }
+.board .who { width: 34%; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .bar { flex: 1; height: 12px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+.board .bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.board .n { min-width: 70px; text-align: right; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.board .n b { color: var(--ink); font-size: 1rem; }
+.feed { display: flex; flex-direction: column; gap: 14px; }
+.day h3 { font-family: var(--body); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; font-weight: 800; }
+.day ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.entry { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.entry .txt { flex: 1; min-width: 0; }
+.entry .nm { font-weight: 700; }
+.entry .note { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.tag { flex-shrink: 0; font-size: .74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+.entry.pending { opacity: .55; }
+.del { flex-shrink: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 1.2rem; line-height: 1; padding: 4px 6px; cursor: pointer; }
+.empty { color: var(--muted); font-style: italic; margin: 0; }
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(140%); background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; display: flex; gap: 14px; align-items: center; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: transform .2s; max-width: calc(100vw - 24px); z-index: 5; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast button { background: none; border: 0; color: var(--accent-soft); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Family log</p>
+    <h1>Get Strong Challenge 2027</h1>
+    <p class="lede">The challenge starts the week of January 4. Tap a button each time you finish a workout, and cheer each other on below. <a href="https://www.nytimes.com/2026/12/14/well/move/strength-challenge-signup.html">About the challenge</a></p>
+  </header>
+
+  <p class="banner" id="banner" hidden></p>
+
+  <!-- Step 1: who are you (asked once, then remembered on this phone) -->
+  <section class="card" id="who" hidden>
+    <h2>Who's logging?</h2>
+    <div class="names" id="known-names"></div>
+    <form class="row" id="name-form">
+      <input id="name-input" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name">
+      <button class="btn" type="submit">Go</button>
+    </form>
+    <p class="hint">This phone will remember you, so you only do this once.</p>
+  </section>
+
+  <!-- Step 2: log -->
+  <section class="card" id="log" hidden>
+    <div class="me"><span>Hi, <b id="me-name"></b></span><button class="link" type="button" id="switch">Not you?</button></div>
+    <div class="seg" role="group" aria-label="When did you work out?">
+      <button type="button" id="d-today" aria-pressed="true">Today</button>
+      <button type="button" id="d-yest" aria-pressed="false">Yesterday</button>
+    </div>
+    <div class="grid" role="group" aria-label="Tap the workout you finished">
+      <button type="button" class="big w-up" data-w="Upper body">Upper body<small>tap to log</small></button>
+      <button type="button" class="big w-low" data-w="Lower body">Lower body<small>tap to log</small></button>
+      <button type="button" class="big w-core" data-w="Core">Core<small>tap to log</small></button>
+      <button type="button" class="big w-other" data-w="Other">Other<small>tap to log</small></button>
+    </div>
+    <label for="note">Note <span style="font-weight:400">(optional, type it before you tap)</span>
+      <input id="note" maxlength="200" placeholder="Used the heavy weights!" autocomplete="off">
+    </label>
+  </section>
+
+  <section class="card" aria-labelledby="board-h">
+    <h2 id="board-h">This week</h2>
+    <ul class="board" id="board"></ul>
+    <p class="empty" id="board-empty">No workouts logged this week yet.</p>
+  </section>
+
+  <section aria-labelledby="feed-h" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="feed-h">Family workouts</h2>
+    <div class="feed" id="feed"></div>
+    <p class="empty" id="feed-empty">Nothing logged yet. Be the first!</p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
+
+<script>
+// Paste the Google script's web app URL between the quotes.
+const SCRIPT_URL = "";
+
+const WCLASS = { "Upper body": "w-up", "Lower body": "w-low", "Core": "w-core", "Other": "w-other" };
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const banner = t => { $("banner").textContent = t || ""; $("banner").hidden = !t; };
+const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+
+let rows = [];
+let pending = [];      // entries saved on this phone but not confirmed yet
+const store = {
+  get() { try { return localStorage.getItem("gsc-name") || ""; } catch (x) { return ""; } },
+  set(v) { try { v ? localStorage.setItem("gsc-name", v) : localStorage.removeItem("gsc-name"); } catch (x) {} }
+};
+let me = store.get();
+let dayOffset = 0;
+let lastId = null, toastTimer = null;
+const cancelled = new Set(); // undone before the save finished
+
+function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function dayDate(offset) { const d = new Date(); d.setDate(d.getDate() - offset); return ymd(d); }
+function parse(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function weekStart(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const back = (x.getDay() + 6) % 7; x.setDate(x.getDate() - back); return x; }
+function dayLabel(s) {
+  if (s === dayDate(0)) return "Today";
+  if (s === dayDate(1)) return "Yesterday";
+  return parse(s).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function allRows() {
+  const ids = new Set(rows.map(r => r.id));
+  return rows.concat(pending.filter(p => !ids.has(p.id))).filter(r => !cancelled.has(r.id));
+}
+
+function render() {
+  $("who").hidden = !!me;
+  $("log").hidden = !me;
+  $("me-name").textContent = me;
+
+  const names = [];
+  allRows().forEach(r => { if (r.name && !names.some(n => same(n, r.name))) names.push(r.name); });
+  const kn = $("known-names"); kn.replaceChildren();
+  names.sort((a, b) => a.localeCompare(b)).forEach(n => {
+    const b = el("button", null, n); b.type = "button";
+    b.addEventListener("click", () => setMe(n));
+    kn.append(b);
+  });
+
+  // This week's tally (weeks run Monday to Sunday)
+  const ws = weekStart(new Date()).getTime();
+  const counts = {};
+  allRows().forEach(r => {
+    if (!r.date || parse(r.date).getTime() < ws) return;
+    const key = Object.keys(counts).find(k => same(k, r.name)) || r.name;
+    counts[key] = (counts[key] || 0) + 1;
+  });
+  const board = $("board"); board.replaceChildren();
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  entries.forEach(([n, c]) => {
+    const li = el("li");
+    const bar = el("span", "bar"); const fill = el("span"); fill.style.width = (c / max * 100) + "%"; bar.append(fill);
+    const num = el("span", "n"); num.append(el("b", null, String(c)), c === 1 ? " workout" : " workouts");
+    li.append(el("span", "who", n), bar, num);
+    board.append(li);
+  });
+  $("board-empty").hidden = entries.length > 0;
+
+  // Feed, newest day first
+  const byDay = {};
+  allRows().forEach(r => { (byDay[r.date] = byDay[r.date] || []).push(r); });
+  const feed = $("feed"); feed.replaceChildren();
+  Object.keys(byDay).sort().reverse().slice(0, 21).forEach(d => {
+    const box = el("div", "day"); box.append(el("h3", null, dayLabel(d)));
+    const ul = el("ul");
+    byDay[d].sort((a, b) => String(b.at).localeCompare(String(a.at))).forEach(r => {
+      const li = el("li", "entry" + (pending.some(p => p.id === r.id) ? " pending" : ""));
+      const txt = el("div", "txt");
+      txt.append(el("div", "nm", r.name));
+      if (r.note) txt.append(el("div", "note", r.note));
+      li.append(txt, el("span", "tag " + (WCLASS[r.workout] || "w-other"), r.workout));
+      if (me && same(r.name, me)) {
+        const x = el("button", "del", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove this entry");
+        x.addEventListener("click", () => { if (confirm("Remove this " + r.workout + " entry?")) remove(r.id); });
+        li.append(x);
+      }
+      ul.append(li);
+    });
+    box.append(ul); feed.append(box);
+  });
+  $("feed-empty").hidden = Object.keys(byDay).length > 0;
+}
+
+function setMe(n) {
+  me = String(n).replace(/\s+/g, " ").trim().slice(0, 40);
+  store.set(me);
+  render();
+}
+
+function setDay(off) {
+  dayOffset = off;
+  $("d-today").setAttribute("aria-pressed", String(off === 0));
+  $("d-yest").setAttribute("aria-pressed", String(off === 1));
+}
+
+function toast(text, undoId) {
+  $("toast-text").textContent = text;
+  $("toast-undo").hidden = !undoId;
+  lastId = undoId || null;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 5000);
+}
+
+async function send(body) {
+  const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "save failed");
+  return data.rows || [];
+}
+
+async function logWorkout(w) {
+  if (!SCRIPT_URL) { banner("Logging isn't connected yet."); return; }
+  const entry = { id: newId(), at: new Date().toISOString(), date: dayDate(dayOffset), name: me, workout: w, note: $("note").value.trim().slice(0, 200) };
+  pending.push(entry);
+  $("note").value = "";
+  setDay(0);
+  render();
+  toast("Logged " + w + "! 💪", entry.id);
+  try {
+    rows = await send(Object.assign({ action: "add" }, entry));
+    pending = pending.filter(p => p.id !== entry.id);
+    if (cancelled.has(entry.id)) { cancelled.delete(entry.id); rows = await send({ action: "delete", id: entry.id }); }
+    render();
+  } catch (x) {
+    pending = pending.filter(p => p.id !== entry.id);
+    render();
+    toast("Couldn't save. Check your connection and tap again.");
+  }
+}
+
+async function remove(id) {
+  if (pending.some(p => p.id === id)) { cancelled.add(id); rows = rows.filter(r => r.id !== id); render(); toast("Removed."); return; }
+  const keep = rows;
+  rows = rows.filter(r => r.id !== id);
+  pending = pending.filter(p => p.id !== id);
+  render();
+  try { rows = await send({ action: "delete", id }); render(); toast("Removed."); }
+  catch (x) { rows = keep; render(); toast("Couldn't remove it. Try again."); }
+}
+
+document.querySelectorAll(".big").forEach(b => b.addEventListener("click", () => logWorkout(b.dataset.w)));
+$("d-today").addEventListener("click", () => setDay(0));
+$("d-yest").addEventListener("click", () => setDay(1));
+$("switch").addEventListener("click", () => setMe(""));
+$("name-form").addEventListener("submit", e => { e.preventDefault(); setMe($("name-input").value); });
+$("toast-undo").addEventListener("click", () => { $("toast").classList.remove("show"); if (lastId) remove(lastId); });
+
+async function load() {
+  render();
+  if (!SCRIPT_URL) { banner("Logging isn't connected yet."); return; }
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const data = await res.json();
+    rows = data.rows || [];
+    banner("");
+    render();
+  } catch (x) {
+    banner("Couldn't load the family log. Check your connection and refresh the page.");
+  }
+}
+load();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+</script>
+</body>
+</html>
