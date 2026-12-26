@@ -96,6 +96,7 @@ textarea { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid
 .err { color: var(--up); font-size: .9rem; margin: 0; }
 .cw-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .cw-foot .btn { width: auto; flex: 1; }
+details summary { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -129,6 +130,26 @@ textarea { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid
     <p class="hint">You can log as many workouts a day as you like.</p>
   </section>
 
+  <section class="card" id="checks" hidden>
+    <h2>Progress checks</h2>
+    <p class="hint">Type your result in seconds and tap Save. These stay on your page and don't show on the family page.</p>
+    <div id="check-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p class="empty" id="check-empty">No progress checks yet.</p>
+    <details>
+      <summary class="link" style="display:inline">Add a progress check</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <label for="c-name">Check name
+          <input id="c-name" maxlength="60" placeholder="Wall sit" autocomplete="off">
+        </label>
+        <label for="c-max">Goal in seconds <span style="font-weight:400">(optional)</span>
+          <input id="c-max" type="number" min="1" max="3600" inputmode="numeric" placeholder="60">
+        </label>
+        <p class="err" id="c-err" hidden></p>
+        <button class="btn" type="button" id="c-save">Save check</button>
+      </div>
+    </details>
+  </section>
+
   <section class="card" id="add" hidden>
     <h2 id="add-h">Add a workout</h2>
     <label for="w-name">Workout name
@@ -155,6 +176,9 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1UdPNSs2YqXsWM2o_Q
 
 // A saved workout is kept as a row with this date, so it never counts as a logged workout.
 const SAVED_DATE = "0000-00-00";
+// Progress checks: a saved check is a row with this note, and each result is a row with the other note.
+const CHECK_SAVED = "Saved check (not a log)";
+const CHECK_RESULT = "Check result";
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const banner = t => { $("banner").textContent = t || ""; $("banner").hidden = !t; };
@@ -186,12 +210,12 @@ function newId() { return Date.now().toString(36) + Math.random().toString(36).s
 // My workouts: the ones I saved on this page.
 function myWorkouts() {
   const list = [];
-  rows.filter(r => same(r.name, me) && r.date === SAVED_DATE).forEach(r => {
+  rows.filter(r => same(r.name, me) && r.date === SAVED_DATE && r.note !== CHECK_SAVED).forEach(r => {
     let w = list.find(x => x.name === r.workout);
     if (!w) { w = { name: r.workout, exercises: r.exercises ? r.exercises.split(", ").filter(Boolean) : [], savedIds: [], last: "" }; list.push(w); }
     w.savedIds.push(r.id);
   });
-  rows.filter(r => same(r.name, me) && r.date !== SAVED_DATE).forEach(r => {
+  rows.filter(r => same(r.name, me) && r.date !== SAVED_DATE && r.note !== CHECK_RESULT).forEach(r => {
     const w = list.find(x => x.name === r.workout);
     if (w && r.date > w.last) w.last = r.date;
   });
@@ -202,6 +226,8 @@ function render() {
   $("who").hidden = !!me;
   $("mine").hidden = !me;
   $("add").hidden = !me;
+  $("checks").hidden = !me;
+  renderChecks();
   $("me-name").textContent = me;
   $("title").textContent = me ? me + "'s workouts" : "My workouts";
 
@@ -249,6 +275,88 @@ function render() {
     root.append(card);
   });
   $("my-empty").hidden = !me || list.length > 0;
+}
+
+function myChecks() {
+  const list = [];
+  rows.filter(r => same(r.name, me) && r.date === SAVED_DATE && r.note === CHECK_SAVED).forEach(r => {
+    if (list.some(c => c.name === r.workout)) return;
+    const m = /max:(\d+)/.exec(r.exercises || "");
+    list.push({ id: r.id, name: r.workout, max: m ? Number(m[1]) : 0, results: [] });
+  });
+  rows.filter(r => same(r.name, me) && r.note === CHECK_RESULT).forEach(r => {
+    const c = list.find(x => x.name === r.workout);
+    const n = parseFloat(r.exercises);
+    if (c && !isNaN(n)) c.results.push({ id: r.id, date: r.date, at: r.at, secs: n });
+  });
+  list.forEach(c => c.results.sort((a, b) => (a.date + a.at).localeCompare(b.date + b.at)));
+  return list;
+}
+
+function renderChecks() {
+  const root = $("check-list"); root.replaceChildren();
+  const list = me ? myChecks() : [];
+  list.forEach(c => {
+    const card = el("div", "cw");
+    const head = el("div", "cw-head");
+    head.append(el("b", null, c.name), el("span", null, c.max ? "Goal: up to " + c.max + " seconds" : ""));
+    card.append(head);
+    if (c.results.length) {
+      const ul = el("ul");
+      c.results.slice(-6).forEach(r => {
+        const li = el("li", "entry"); li.style.padding = "6px 10px";
+        const t = el("div", "txt"); t.append(el("span", "nm", r.secs + " sec"), " · " + dayLabel(r.date));
+        const x = el("button", "del", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove this result");
+        x.addEventListener("click", () => { if (confirm("Remove this result?")) removeRow(r.id); });
+        li.append(t, x); ul.append(li);
+      });
+      card.append(ul);
+      if (c.results.length > 1) {
+        const first = c.results[0], last = c.results[c.results.length - 1];
+        const diff = Math.round((last.secs - first.secs) * 10) / 10;
+        card.append(el("p", "hint", "First " + first.secs + " sec, latest " + last.secs + " sec (" + (diff >= 0 ? "+" : "") + diff + ")."));
+      }
+    } else card.append(el("p", "hint", "No results yet."));
+    const row = el("div", "row");
+    const inp = el("input"); inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.inputMode = "numeric"; inp.placeholder = "Seconds"; inp.setAttribute("aria-label", c.name + " seconds");
+    const b = el("button", "btn", "Save"); b.type = "button";
+    b.addEventListener("click", () => saveResult(c, inp.value));
+    row.append(inp, b); card.append(row);
+    const foot = el("div", "cw-foot");
+    const x = el("button", "link", "Remove check"); x.type = "button";
+    x.addEventListener("click", () => { if (confirm("Remove " + c.name + "? Its results stay in the sheet.")) removeRow(c.id); });
+    foot.append(x); card.append(foot);
+    root.append(card);
+  });
+  $("check-empty").hidden = list.length > 0;
+}
+
+async function saveResult(c, val) {
+  const n = parseFloat(val);
+  if (!(n >= 0 && n <= 3600)) { toast("Type your result in seconds first."); return; }
+  try {
+    rows = await send({ action: "add", id: newId(), date: dayDate(dayOffset), name: me, workout: c.name, note: CHECK_RESULT, exercises: String(n) });
+    setDay(0); render(); toast("Saved " + n + " seconds.");
+  } catch (x) { toast("Couldn't save. Check your connection and try again."); }
+}
+
+async function saveCheck() {
+  const err = $("c-err");
+  const name = $("c-name").value.replace(/\s+/g, " ").trim().slice(0, 60);
+  const max = parseInt($("c-max").value, 10);
+  if (!name) { err.textContent = "Give the check a name first."; err.hidden = false; return; }
+  if (myChecks().some(c => c.name === name) || myWorkouts().some(w => w.name === name)) { err.textContent = "You already have one called " + name + "."; err.hidden = false; return; }
+  err.hidden = true;
+  try {
+    rows = await send({ action: "add", id: newId(), date: SAVED_DATE, name: me, workout: name, note: CHECK_SAVED, exercises: max > 0 ? "max:" + max : "" });
+    $("c-name").value = ""; $("c-max").value = "";
+    render(); toast("Saved " + name + ".");
+  } catch (x) { err.textContent = "Couldn't save. Check your connection and try again."; err.hidden = false; }
+}
+
+async function removeRow(id) {
+  try { rows = await send({ action: "delete", id }); render(); toast("Removed."); }
+  catch (x) { toast("Couldn't remove it. Try again."); }
 }
 
 function setMe(n) { me = String(n).replace(/\s+/g, " ").trim().slice(0, 40); store.set(me); render(); }
@@ -339,6 +447,7 @@ $("name-form").addEventListener("submit", e => { e.preventDefault(); setMe($("na
 $("save-only").addEventListener("click", () => saveWorkout(false));
 $("save-log").addEventListener("click", () => saveWorkout(true));
 $("cancel-edit").addEventListener("click", stopEdit);
+$("c-save").addEventListener("click", saveCheck);
 $("toast-undo").addEventListener("click", async () => {
   $("toast").classList.remove("show");
   if (!lastId) return;

@@ -90,6 +90,12 @@ input { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid va
 .cw .btn { width: 100%; }
 .cw.done { opacity: .7; }
 .entry .ex { color: var(--muted); font-size: .85rem; }
+dialog { border: 0; padding: 0; width: min(460px, calc(100vw - 24px)); border-radius: 14px; background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(10, 12, 9, .55); }
+.sheet { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.err { color: var(--up); font-size: .9rem; margin: 0; }
+.ed { flex-shrink: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: .85rem; font-weight: 700; text-decoration: underline; padding: 4px 2px; cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
@@ -150,6 +156,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   </section>
 </div>
 
+<dialog id="edit-dlg" aria-labelledby="edit-h">
+  <form method="dialog" class="sheet" id="edit-form">
+    <h2 id="edit-h">Edit workout</h2>
+    <label for="e-date">Day
+      <input type="date" id="e-date">
+    </label>
+    <label for="e-note">Note <span style="font-weight:400">(optional)</span>
+      <input id="e-note" maxlength="200" autocomplete="off">
+    </label>
+    <p class="err" id="e-err" hidden></p>
+    <div class="row">
+      <button class="btn ghost" type="button" id="e-cancel" style="flex:1">Cancel</button>
+      <button class="btn" type="submit" id="e-save" style="flex:1">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
 
 <script src="workouts.js"></script>
@@ -158,7 +181,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1UdPNSs2YqXsWM2o_Q3vDGdX_iYT6ub7fQI0lz0nj7qNNKnEucGMryDfGWcrXo31q/exec";
 
 const SAVED_DATE = "0000-00-00"; // saved workouts on someone's own page, not logs
-const onlyLogs = list => (list || []).filter(r => r.date !== SAVED_DATE);
+const onlyLogs = list => (list || []).filter(r => r.date !== SAVED_DATE && r.note !== "Check result");
 const WCLASS = { "Upper body": "w-up", "Lower body": "w-low", "Core": "w-core", "Other": "w-other" };
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -244,6 +267,9 @@ function render() {
       const cw = (typeof WORKOUTS !== "undefined" && Array.isArray(WORKOUTS)) ? WORKOUTS.find(w => w && w.title === r.workout) : null;
       li.append(txt, el("span", "tag " + (WCLASS[r.workout] || (cw && WCLASS[cw.area]) || "w-other"), r.workout));
       if (me && same(r.name, me)) {
+        const ed = el("button", "ed", "Edit"); ed.type = "button"; ed.setAttribute("aria-label", "Edit this entry");
+        ed.addEventListener("click", () => openEdit(r));
+        li.append(ed);
         const x = el("button", "del", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove this entry");
         x.addEventListener("click", () => { if (confirm("Remove this " + r.workout + " entry?")) remove(r.id); });
         li.append(x);
@@ -336,6 +362,36 @@ async function logWorkout(w, exercises) {
   }
 }
 
+let editingRow = null;
+function openEdit(r) {
+  if (pending.some(p => p.id === r.id)) { toast("Still saving. Try again in a moment."); return; }
+  editingRow = r;
+  $("edit-h").textContent = "Edit " + r.workout;
+  $("e-date").value = r.date;
+  $("e-date").max = dayDate(0);
+  $("e-note").value = r.note || "";
+  $("e-err").hidden = true;
+  $("e-save").disabled = false;
+  $("edit-dlg").showModal();
+}
+async function saveEdit() {
+  const r = editingRow; if (!r) return;
+  const date = $("e-date").value, note = $("e-note").value.trim().slice(0, 200);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $("e-err").textContent = "Pick a day."; $("e-err").hidden = false; return; }
+  if (date === r.date && note === (r.note || "")) { $("edit-dlg").close(); return; }
+  $("e-save").disabled = true;
+  try {
+    rows = await send({ action: "add", id: newId(), date, name: r.name, workout: r.workout, note, exercises: r.exercises || "" });
+    rows = await send({ action: "delete", id: r.id });
+    render();
+    $("edit-dlg").close();
+    toast("Saved your changes.");
+  } catch (x) {
+    $("e-save").disabled = false;
+    $("e-err").textContent = "Couldn't save. Check your connection and try again."; $("e-err").hidden = false;
+  }
+}
+
 async function remove(id) {
   if (pending.some(p => p.id === id)) { cancelled.add(id); rows = rows.filter(r => r.id !== id); render(); toast("Removed."); return; }
   const keep = rows;
@@ -351,6 +407,8 @@ $("d-today").addEventListener("click", () => setDay(0));
 $("d-yest").addEventListener("click", () => setDay(1));
 $("switch").addEventListener("click", () => setMe(""));
 $("name-form").addEventListener("submit", e => { e.preventDefault(); setMe($("name-input").value); });
+$("edit-form").addEventListener("submit", e => { e.preventDefault(); saveEdit(); });
+$("e-cancel").addEventListener("click", () => $("edit-dlg").close());
 $("toast-undo").addEventListener("click", () => { $("toast").classList.remove("show"); if (lastId) remove(lastId); });
 
 async function load() {
