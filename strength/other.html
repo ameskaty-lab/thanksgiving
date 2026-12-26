@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c4a">
+<title>My workouts · Get Strong Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --bg: #eef3f0; --surface: #ffffff; --ink: #1d2622; --muted: #5d6a64; --line: #d4ddd8;
+  --accent: #1f5c4a; --accent-soft: #dcebe5;
+  --up: #b4532a; --up-soft: #f7e3d9; --low: #2d5fa0; --low-soft: #dde7f5;
+  --core: #7a4b9c; --core-soft: #ece1f4; --other: #6a6a5a; --other-soft: #ebebe3;
+  --warn: #8a6112; --warn-soft: #f5ecd7;
+  --display: "Young Serif", Georgia, serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #131917; --surface: #1d2522; --ink: #e8eeea; --muted: #9eaba5; --line: #33403b;
+  --accent: #7fcfb2; --accent-soft: #1f3a31;
+  --up: #f0a07a; --up-soft: #3d261b; --low: #8db4ec; --low-soft: #1d2a3d;
+  --core: #c9a3e6; --core-soft: #2f2339; --other: #c2c2b0; --other-soft: #2b2b25;
+  --warn: #dcb05a; --warn-soft: #352d1c; color-scheme: dark } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+.wrap { max-width: 560px; margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(64px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 22px; }
+h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.9rem; line-height: 1.12; }
+h2 { font-size: 1.25rem; }
+.eyebrow { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 800; margin: 0 0 4px; }
+.lede { margin: 6px 0 0; color: var(--muted); }
+.lede a { color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.me { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.me b { font-size: 1.15rem; }
+.link { background: none; border: 0; padding: 4px 0; font: inherit; font-size: .9rem; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.seg { display: flex; gap: 6px; background: var(--bg); border-radius: 10px; padding: 4px; }
+.seg button { flex: 1; padding: 9px 6px; border-radius: 7px; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big { min-height: 84px; border-radius: 12px; border: 2px solid transparent; font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+.big:active { transform: scale(.97); }
+.big small { font-size: .72rem; font-weight: 600; opacity: .8; }
+.big:disabled { opacity: .5; }
+.w-up { background: var(--up-soft); color: var(--up); }
+.w-low { background: var(--low-soft); color: var(--low); }
+.w-core { background: var(--core-soft); color: var(--core); }
+.w-other { background: var(--other-soft); color: var(--other); }
+label { font-size: .85rem; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+input { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); width: 100%; }
+.btn { font: inherit; font-weight: 800; padding: 12px 18px; border-radius: 10px; border: 0; background: var(--accent); color: var(--surface); cursor: pointer; }
+.names { display: flex; flex-wrap: wrap; gap: 8px; }
+.names button { font: inherit; font-weight: 700; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; }
+.hint { margin: 0; color: var(--muted); font-size: .85rem; }
+.banner { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--ink); font-size: .9rem; }
+.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.board li { display: flex; align-items: center; gap: 10px; }
+.board .who { width: 34%; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .bar { flex: 1; height: 12px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+.board .bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.board .n { min-width: 70px; text-align: right; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.board .n b { color: var(--ink); font-size: 1rem; }
+.feed { display: flex; flex-direction: column; gap: 14px; }
+.day h3 { font-family: var(--body); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; font-weight: 800; }
+.day ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.entry { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.entry .txt { flex: 1; min-width: 0; }
+.entry .nm { font-weight: 700; }
+.entry .note { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.tag { flex-shrink: 0; font-size: .74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+.entry.pending { opacity: .55; }
+.del { flex-shrink: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 1.2rem; line-height: 1; padding: 4px 6px; cursor: pointer; }
+.empty { color: var(--muted); font-style: italic; margin: 0; }
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(140%); background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; display: flex; gap: 14px; align-items: center; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: transform .2s; max-width: calc(100vw - 24px); z-index: 5; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast button { background: none; border: 0; color: var(--accent-soft); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.cw { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.cw-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cw-head b { font-size: 1.05rem; }
+.cw-head span { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.cw ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.cw li label { flex-direction: row; align-items: center; gap: 10px; font-size: 1rem; font-weight: 500; color: var(--ink); }
+.cw li input { width: 20px; height: 20px; padding: 0; accent-color: var(--accent); flex-shrink: 0; }
+.cw .btn { width: 100%; }
+.cw.done { opacity: .7; }
+.entry .ex { color: var(--muted); font-size: .85rem; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); width: 100%; resize: vertical; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.err { color: var(--up); font-size: .9rem; margin: 0; }
+.cw-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cw-foot .btn { width: auto; flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Get Strong Challenge 2027</p>
+    <h1 id="title">My workouts</h1>
+    <p class="lede">Add your own workouts here and log them with a tap. <a href="./">Back to the family log</a></p>
+  </header>
+
+  <p class="banner" id="banner" hidden></p>
+
+  <section class="card" id="who" hidden>
+    <h2>Who's logging?</h2>
+    <div class="names" id="known-names"></div>
+    <form class="row" id="name-form">
+      <input id="name-input" maxlength="40" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name">
+      <button class="btn" type="submit">Go</button>
+    </form>
+    <p class="hint">This phone will remember you, so you only do this once.</p>
+  </section>
+
+  <section class="card" id="mine" hidden>
+    <div class="me"><span>Hi, <b id="me-name"></b></span><button class="link" type="button" id="switch">Not you?</button></div>
+    <div class="seg" role="group" aria-label="When did you work out?">
+      <button type="button" id="d-today" aria-pressed="true">Today</button>
+      <button type="button" id="d-yest" aria-pressed="false">Yesterday</button>
+    </div>
+    <div id="my-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p class="empty" id="my-empty">You haven't added any workouts yet. Add one below.</p>
+    <p class="hint">You can log as many workouts a day as you like.</p>
+  </section>
+
+  <section class="card" id="add" hidden>
+    <h2 id="add-h">Add a workout</h2>
+    <label for="w-name">Workout name
+      <input id="w-name" maxlength="60" placeholder="Morning walk and squats" autocomplete="off">
+    </label>
+    <label for="w-ex">Exercises <span style="font-weight:400">(optional, one per line)</span>
+      <textarea id="w-ex" rows="4" maxlength="400" placeholder="Squats&#10;Push-ups"></textarea>
+    </label>
+    <p class="err" id="add-err" hidden></p>
+    <div class="row">
+      <button class="btn ghost" type="button" id="save-only" style="flex:1">Save it</button>
+      <button class="btn" type="button" id="save-log" style="flex:1">Save and log it</button>
+    </div>
+    <button class="link" type="button" id="cancel-edit" hidden>Cancel editing</button>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
+
+<script src="workouts.js"></script>
+<script>
+// Same Google script as the family log page.
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1UdPNSs2YqXsWM2o_Q3vDGdX_iYT6ub7fQI0lz0nj7qNNKnEucGMryDfGWcrXo31q/exec";
+
+// A saved workout is kept as a row with this date, so it never counts as a logged workout.
+const SAVED_DATE = "0000-00-00";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const banner = t => { $("banner").textContent = t || ""; $("banner").hidden = !t; };
+const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+const store = {
+  get() { try { return localStorage.getItem("gsc-name") || ""; } catch (x) { return ""; } },
+  set(v) { try { v ? localStorage.setItem("gsc-name", v) : localStorage.removeItem("gsc-name"); } catch (x) {} }
+};
+const BUILT_IN = ["Upper body", "Lower body", "Core", "Other"];
+const challengeNames = () => (typeof WORKOUTS !== "undefined" && Array.isArray(WORKOUTS)) ? WORKOUTS.map(w => w && w.title) : [];
+
+let rows = [];
+let me = store.get();
+let dayOffset = 0;
+let lastId = null, toastTimer = null;
+let editing = null; // the saved workout being changed
+const skipped = new Set();
+
+function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function dayDate(offset) { const d = new Date(); d.setDate(d.getDate() - offset); return ymd(d); }
+function parse(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function dayLabel(s) {
+  if (s === dayDate(0)) return "today";
+  if (s === dayDate(1)) return "yesterday";
+  return parse(s).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+// My workouts: the ones I saved on this page.
+function myWorkouts() {
+  const list = [];
+  rows.filter(r => same(r.name, me) && r.date === SAVED_DATE).forEach(r => {
+    let w = list.find(x => x.name === r.workout);
+    if (!w) { w = { name: r.workout, exercises: r.exercises ? r.exercises.split(", ").filter(Boolean) : [], savedIds: [], last: "" }; list.push(w); }
+    w.savedIds.push(r.id);
+  });
+  rows.filter(r => same(r.name, me) && r.date !== SAVED_DATE).forEach(r => {
+    const w = list.find(x => x.name === r.workout);
+    if (w && r.date > w.last) w.last = r.date;
+  });
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function render() {
+  $("who").hidden = !!me;
+  $("mine").hidden = !me;
+  $("add").hidden = !me;
+  $("me-name").textContent = me;
+  $("title").textContent = me ? me + "'s workouts" : "My workouts";
+
+  const names = [];
+  rows.forEach(r => { if (r.name && !names.some(n => same(n, r.name))) names.push(r.name); });
+  const kn = $("known-names"); kn.replaceChildren();
+  names.sort((a, b) => a.localeCompare(b)).forEach(n => {
+    const b = el("button", null, n); b.type = "button";
+    b.addEventListener("click", () => setMe(n));
+    kn.append(b);
+  });
+
+  const root = $("my-list"); root.replaceChildren();
+  const list = me ? myWorkouts() : [];
+  list.forEach(w => {
+    const card = el("div", "cw w-other");
+    const head = el("div", "cw-head");
+    head.append(el("b", null, w.name), el("span", null, w.last ? "Last done " + dayLabel(w.last) : ""));
+    card.append(head);
+    const boxes = [];
+    if (w.exercises.length) {
+      const ul = el("ul");
+      w.exercises.forEach(x => {
+        const li = el("li"); const lab = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.value = x;
+        const key = w.name + "|" + x; cb.checked = !skipped.has(key);
+        cb.addEventListener("change", () => { cb.checked ? skipped.delete(key) : skipped.add(key); });
+        lab.append(cb, x); li.append(lab); ul.append(li); boxes.push(cb);
+      });
+      card.append(ul);
+    }
+    const foot = el("div", "cw-foot");
+    const b = el("button", "btn", "Log it"); b.type = "button";
+    b.addEventListener("click", () => {
+      const ex = boxes.length ? boxes.filter(c => c.checked).map(c => c.value).join(", ") : "";
+      boxes.forEach(c => skipped.delete(w.name + "|" + c.value));
+      logIt(w.name, ex);
+    });
+    foot.append(b);
+    const ed = el("button", "link", "Edit"); ed.type = "button";
+    ed.addEventListener("click", () => startEdit(w));
+    const x = el("button", "link", "Remove"); x.type = "button";
+    x.addEventListener("click", () => { if (confirm("Remove " + w.name + " from your workouts? Your past logs stay.")) unsave(w.savedIds); });
+    foot.append(ed, x);
+    card.append(foot);
+    root.append(card);
+  });
+  $("my-empty").hidden = !me || list.length > 0;
+}
+
+function setMe(n) { me = String(n).replace(/\s+/g, " ").trim().slice(0, 40); store.set(me); render(); }
+function setDay(off) {
+  dayOffset = off;
+  $("d-today").setAttribute("aria-pressed", String(off === 0));
+  $("d-yest").setAttribute("aria-pressed", String(off === 1));
+}
+function toast(text, undoId) {
+  $("toast-text").textContent = text;
+  $("toast-undo").hidden = !undoId;
+  lastId = undoId || null;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 5000);
+}
+async function send(body) {
+  const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "save failed");
+  return data.rows || [];
+}
+
+async function logIt(name, ex) {
+  const entry = { action: "add", id: newId(), date: dayDate(dayOffset), name: me, workout: name, note: "", exercises: ex };
+  setDay(0);
+  toast("Saving…");
+  try { rows = await send(entry); render(); toast("Logged " + name + "!", entry.id); }
+  catch (x) { toast("Couldn't save. Check your connection and tap again."); }
+}
+
+function startEdit(w) {
+  editing = w;
+  $("w-name").value = w.name;
+  $("w-ex").value = w.exercises.join("\n");
+  $("add-h").textContent = "Edit " + w.name;
+  $("save-only").textContent = "Save changes";
+  $("save-log").textContent = "Save and log it";
+  $("cancel-edit").hidden = false;
+  $("add-err").hidden = true;
+  $("add").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("w-name").focus();
+}
+function stopEdit() {
+  editing = null;
+  $("w-name").value = ""; $("w-ex").value = "";
+  $("add-h").textContent = "Add a workout";
+  $("save-only").textContent = "Save it";
+  $("cancel-edit").hidden = true;
+  $("add-err").hidden = true;
+}
+
+async function saveWorkout(andLog) {
+  const err = $("add-err");
+  const name = $("w-name").value.replace(/\s+/g, " ").trim().slice(0, 60);
+  const ex = $("w-ex").value.split(/\n/).map(s => s.replace(/,/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean).join(", ").slice(0, 400);
+  if (!name) { err.textContent = "Give your workout a name first."; err.hidden = false; return; }
+  if (BUILT_IN.indexOf(name) >= 0 || challengeNames().indexOf(name) >= 0) { err.textContent = "That name is already on the family page. Try another name."; err.hidden = false; return; }
+  err.hidden = true;
+  const btns = [$("save-only"), $("save-log")]; btns.forEach(b => b.disabled = true);
+  try {
+    const was = editing;
+    const other = myWorkouts().find(w => w.name === name && (!was || w.name !== was.name));
+    if (other) { err.textContent = "You already have a workout called " + name + ". Try another name."; err.hidden = false; btns.forEach(b => b.disabled = false); return; }
+    const changed = !was || was.name !== name || was.exercises.join(", ") !== ex;
+    if (changed) {
+      rows = await send({ action: "add", id: newId(), date: SAVED_DATE, name: me, workout: name, note: "Saved workout (not a log)", exercises: ex });
+      if (was) for (const id of was.savedIds) rows = await send({ action: "delete", id });
+    }
+    stopEdit();
+    render();
+    if (andLog) await logIt(name, ex); else toast(was ? "Saved your changes." : "Saved " + name + ".");
+  } catch (x) {
+    err.textContent = "Couldn't save. Check your connection and try again."; err.hidden = false;
+  }
+  btns.forEach(b => b.disabled = false);
+}
+
+async function unsave(ids) {
+  try { for (const id of ids) rows = await send({ action: "delete", id }); render(); toast("Removed."); }
+  catch (x) { toast("Couldn't remove it. Try again."); }
+}
+
+$("d-today").addEventListener("click", () => setDay(0));
+$("d-yest").addEventListener("click", () => setDay(1));
+$("switch").addEventListener("click", () => setMe(""));
+$("name-form").addEventListener("submit", e => { e.preventDefault(); setMe($("name-input").value); });
+$("save-only").addEventListener("click", () => saveWorkout(false));
+$("save-log").addEventListener("click", () => saveWorkout(true));
+$("cancel-edit").addEventListener("click", stopEdit);
+$("toast-undo").addEventListener("click", async () => {
+  $("toast").classList.remove("show");
+  if (!lastId) return;
+  try { rows = await send({ action: "delete", id: lastId }); render(); toast("Removed."); } catch (x) { toast("Couldn't remove it. Try again."); }
+});
+
+async function load() {
+  render();
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const data = await res.json();
+    rows = data.rows || [];
+    banner("");
+    render();
+  } catch (x) {
+    banner("Couldn't load your workouts. Check your connection and refresh the page.");
+  }
+}
+load();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+</script>
+</body>
+</html>

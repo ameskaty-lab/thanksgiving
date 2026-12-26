@@ -130,7 +130,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <button type="button" class="big w-up" data-w="Upper body">Upper body<small>tap to log</small></button>
       <button type="button" class="big w-low" data-w="Lower body">Lower body<small>tap to log</small></button>
       <button type="button" class="big w-core" data-w="Core">Core<small>tap to log</small></button>
-      <button type="button" class="big w-other" data-w="Other">Other<small>tap to log</small></button>
+      <a class="big w-other" href="other.html" target="_blank" rel="noopener" style="text-decoration:none">Other<small>add your own</small></a>
     </div>
     <label for="note">Note <span style="font-weight:400">(optional, type it before you tap)</span>
       <input id="note" maxlength="200" placeholder="Used the heavy weights!" autocomplete="off">
@@ -157,6 +157,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 // Paste the Google script's web app URL between the quotes.
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1UdPNSs2YqXsWM2o_Q3vDGdX_iYT6ub7fQI0lz0nj7qNNKnEucGMryDfGWcrXo31q/exec";
 
+const SAVED_DATE = "0000-00-00"; // saved workouts on someone's own page, not logs
+const onlyLogs = list => (list || []).filter(r => r.date !== SAVED_DATE);
 const WCLASS = { "Upper body": "w-up", "Lower body": "w-low", "Core": "w-core", "Other": "w-other" };
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -311,7 +313,7 @@ async function send(body) {
   const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
   const data = await res.json();
   if (!data.ok) throw new Error(data.error || "save failed");
-  return data.rows || [];
+  return onlyLogs(data.rows);
 }
 
 async function logWorkout(w, exercises) {
@@ -357,7 +359,7 @@ async function load() {
   try {
     const res = await fetch(SCRIPT_URL);
     const data = await res.json();
-    rows = data.rows || [];
+    rows = onlyLogs(data.rows);
     banner("");
     render();
   } catch (x) {
